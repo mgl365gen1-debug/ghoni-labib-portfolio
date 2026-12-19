@@ -64,9 +64,11 @@ export async function requestPasswordReset(_prev: ForgotState, formData: FormDat
   const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
   if (!siteUrl) return { error: "NEXT_PUBLIC_SITE_URL belum diatur di server." };
 
-  await supabase.auth.resetPasswordForEmail(parsed.data, {
+  const { error } = await supabase.auth.resetPasswordForEmail(parsed.data, {
     redirectTo: `${siteUrl.replace(/\/$/, "")}/auth/callback?next=/admin/reset-password`,
   });
+  if (error) return { error: "Gagal mengirim permintaan. Periksa alamat email dan coba lagi." };
+
   return { sent: true };
 }
 
